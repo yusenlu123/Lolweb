@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英雄联盟十天帝路径图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/v4-shims.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#7c3aed',
+                        accent: '#f59e0b',
+                        dark: '#1f2937',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        'game': ['Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .node-shadow {
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            }
+            .path-glow {
+                filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+            }
+            .skill-line {
+                stroke: #3b82f6;
+                stroke-width: 3;
+                stroke-dasharray: 10, 5;
+                stroke-linecap: round;
+            }
+            .skill-line-active {
+                stroke: #f59e0b;
+                stroke-dasharray: none;
+            }
+            .node-active {
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+            }
+            .arrow {
+                position: relative;
+            }
+            .arrow::after {
+                content: '→';
+                position: absolute;
+                top: 50%;
+                left: 100%;
+                transform: translateY(-50%);
+                font-size: 2rem;
+                color: #3b82f6;
+                font-weight: bold;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-dark via-gray-800 to-primary min-h-screen font-game">
+    <!-- Header -->
+    <header class="bg-black/50 backdrop-blur-sm border-b border-primary/30 sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold text-white flex items-center">
+                    <i class="fa fa-star text-accent mr-3"></i>
+                    英雄联盟十天帝路径图
+                </h1>
+                <div class="text-base text-gray-300">
+                    <span class="text-accent font-semibold">理论策略</span> · 心之钢体系
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Strategy Overview -->
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 mb-8 border border-primary/30">
+            <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+                <i class="fa fa-lightbulb-o text-accent mr-3"></i>
+                策略概述
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6 text-gray-200">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">蓝方刚需</h3>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>瑞天帝：由心+物转法灵根+（科学狂人歌莉娅巨人坦克引擎巫师帽）4选2</li>
+                        <li>璐璐：刚需物转法</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">双方阵容刚需</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="text-accent font-semibold mb-1">左方</h4>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>瑞兹</li>
+                                <li>璐璐</li>
+                                <li>铁男</li>
+                                <li>佛耶戈</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-accent font-semibold mb-1">右方</h4>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>塞拉斯</li>
+                                <li>风女</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Path Diagram -->
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-primary/30">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                <i class="fa fa-sitemap text-accent mr-3"></i>
+                十天帝形成路径
+            </h2>
+            
+            <!-- Timeline Controls -->
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="showStep(1)" class="step-btn bg-primary hover:bg-primary/80 text-white px-4 py-2 rounded-lg transition-all duration-300" data-step="1">
+                    步骤1：瑞兹成帝
+                </button>
+                <button onclick="showStep(2)" class="step-btn bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-lg transition-all duration-300" data-step="2">
+                    步骤2：塞拉斯偷大
+                </button>
+                <button onclick="showStep(3)" class="step-btn bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-lg transition-all duration-300" data-step="3">
+                    步骤3：铁男大塞拉斯
+                </button>
+                <button onclick="showStep(4)" class="step-btn bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-lg transition-all duration-300" data-step="4">
+                    步骤4：塞拉斯偷璐璐大
+                </button>
+                <button onclick="showStep(5)" class="step-btn bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-lg transition-all duration-300" data-step="5">
+                    步骤5：佛耶戈捡魂
+                </button>
+                <button onclick="showStep(6)" class="step-btn bg-gray-600 hover:bg-gray-500 text-white px-4 py-2 rounded-lg transition-all duration-300" data-step="6">
+                    步骤6：璐璐证帝
+                </button>
+            </div>
+
+            <!-- Diagram Container -->
+            <div class="relative min-h-[600px] bg-black/30 rounded-lg p-4">
+                <!-- Character Nodes -->
+                <div class="absolute top-20 left-1/2 transform -translate-x-1/2 node node-1" data-step="1">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-primary node-shadow node-active">
+                        <img src="https://aka.doubaocdn.com/s/2OgF1vkZiS" alt="瑞兹" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="text-white font-bold text-base">瑞兹</h3>
+                        <p class="text-accent text-xs">瑞天帝</p>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">正常成帝</div>
+                </div>
+
+                <div class="absolute top-20 right-40 node node-2" data-step="2">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-600 node-shadow">
+                        <img src="https://aka.doubaocdn.com/s/Uals1vkZio" alt="塞拉斯" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="text-white font-bold text-base">塞拉斯</h3>
+                        <p class="text-gray-400 text-xs">待激活</p>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">偷铁男大→钢一层</div>
+                </div>
+
+                <div class="absolute bottom-20 left-40 node node-3" data-step="3">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-600 node-shadow">
+                        <img src="https://aka.doubaocdn.com/s/JocI1vkZid" alt="铁男" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="text-white font-bold text-base">铁男</h3>
+                        <p class="text-gray-400 text-xs">待激活</p>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">大塞拉斯→钢一层</div>
+                </div>
+
+                <div class="absolute bottom-20 right-40 node node-4" data-step="4">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-600 node-shadow">
+                        <img src="https://aka.doubaocdn.com/s/MQzp1vkZiY" alt="璐璐" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="text-white font-bold text-base">璐璐</h3>
+                        <p class="text-gray-400 text-xs">待激活</p>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">物转法→大招转化</div>
+                </div>
+
+                <div class="absolute top-1/2 left-40 transform -translate-y-1/2 node node-5" data-step="5">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-600 node-shadow">
+                        <img src="https://aka.doubaocdn.com/s/f5af1vkZii" alt="佛耶戈" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="text-white font-bold text-base">佛耶戈</h3>
+                        <p class="text-gray-400 text-xs">待激活</p>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">击杀风女→捡魂</div>
+                </div>
+
+                <div class="absolute top-1/2 right-1/2 transform translate-x-1/2 -translate-y-1/2 node node-6" data-step="5">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-gray-600 node-shadow">
+                        <img src="https://aka.doubaocdn.com/s/cZpg1vkZj2" alt="风女" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="text-white font-bold text-base">风女</h3>
+                        <p class="text-gray-400 text-base">目标</p>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">被击杀→提供魂</div>
+                </div>
+
+                <!-- Connection Lines -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none">
+                    <!-- Step 1: No connections yet -->
+                    
+                    <!-- Step 2: 瑞兹 → 塞拉斯 (塞拉斯偷铁男大) -->
+                    <line x1="50%" y1="100" x2="80%" y2="100" class="skill-line hidden" data-step="2"></line>
+                    <text x="65%" y="80" class="text-accent text-base font-bold hidden" data-step="2">偷铁男大</text>
+
+                    <!-- Step 3: 塞拉斯 → 铁男 (铁男大塞拉斯) -->
+                    <line x1="80%" y1="100" x2="80%" y2="70%" class="skill-line hidden" data-step="3"></line>
+                    <text x="85%" y="40%" class="text-accent text-base font-bold hidden" data-step="3">铁男大塞拉斯</text>
+
+                    <!-- Step 4: 铁男 → 璐璐 (塞拉斯偷璐璐大) -->
+                    <line x1="80%" y1="70%" x2="50%" y2="70%" class="skill-line hidden" data-step="4"></line>
+                    <text x="65%" y="65%" class="text-accent text-base font-bold hidden" data-step="4">偷璐璐大</text>
+
+                    <!-- Step 5: 璐璐 → 佛耶戈 → 风女 -->
+                    <line x1="50%" y1="70%" x2="20%" y2="50%" class="skill-line hidden" data-step="5"></line>
+                    <line x1="20%" y1="50%" x2="50%" y2="50%" class="skill-line hidden" data-step="5"></line>
+                    <text x="35%" y="45%" class="text-accent text-base font-bold hidden" data-step="5">击杀风女捡魂</text>
+
+                    <!-- Step 6: 佛耶戈 → 璐璐 → 所有人 -->
+                    <line x1="20%" y1="50%" x2="50%" y2="70%" class="skill-line hidden" data-step="6"></line>
+                    <line x1="50%" y1="70%" x2="20%" y2="70%" class="skill-line hidden" data-step="6"></line>
+                    <line x1="50%" y1="70%" x2="80%" y2="70%" class="skill-line hidden" data-step="6"></line>
+                    <line x1="50%" y1="70%" x2="50%" y2="100" class="skill-line hidden" data-step="6"></line>
+                    <text x="50%" y="80%" class="text-accent text-base font-bold hidden" data-step="6">璐璐大招证帝</text>
+                </svg>
+
+                <!-- Step Information -->
+                <div class="absolute bottom-4 left-4 right-4 bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-primary/30">
+                    <div id="step-info" class="text-white">
+                        <h3 class="text-lg font-bold text-accent mb-2">步骤1：瑞兹正常成帝</h3>
+                        <p>瑞兹通过正常发育和装备成型，成为第一个天帝。装备需求：由心+物转法灵根+（科学狂人歌莉娅巨人坦克引擎巫师帽）4选2，或者坦克引擎层数足够高。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Explanation -->
+        <div class="mt-8 grid md:grid-cols-2 gap-6">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-primary/30">
+                <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fa fa-magic text-accent mr-3"></i>
+                    技能联动详解
+                </h3>
+                <div class="space-y-4 text-gray-200">
+                    <div>
+                        <h4 class="text-accent font-semibold">塞拉斯偷取机制</h4>
+                        <p class="text-base">塞拉斯偷取铁男大招，对瑞天帝使用后获得一层心之钢效果，从而成帝。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-accent font-semibold">铁男大招反制</h4>
+                        <p class="text-base">铁男对塞拉斯使用大招，同样获得一层心之钢效果，完成成帝。</p>
+                    </div>
+                    <div>
+                        <h4 class="text-accent font-semibold">璐璐转化链</h4>
+                        <p class="text-base">佛耶戈击杀风女捡魂后给璐璐E加帝级攻击力 → 璐璐物转法将攻击力转化为法强 → 璐璐大招将法强转化为生命值 → 心之钢效果一证永证。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-primary/30">
+                <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                    <i class="fa fa-bullseye text-accent mr-3"></i>
+                    关键要点
+                </h3>
+                <div class="space-y-4 text-gray-200">
+                    <div class="flex items-start">
+                        <i class="fa fa-check-circle text-green-400 mr-2 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-white">璐璐刚需物转法</h4>
+                            <p class="text-base">这是整个体系的核心转化点</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <i class="fa fa-check-circle text-green-400 mr-2 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-white">心之钢叠加</h4>
+                            <p class="text-base">每个角色通过不同方式获得心之钢层数</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <i class="fa fa-check-circle text-green-400 mr-2 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-white">一证永证机制</h4>
+                            <p class="text-base">通过技能联动实现永久天帝状态</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <i class="fa fa-exclamation-triangle text-yellow-400 mr-2 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-white">理论策略</h4>
+                            <p class="text-base">实际游戏中操作难度极高，需要完美配合</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black/50 backdrop-blur-sm border-t border-primary/30 mt-12">
+        <div class="container mx-auto px-4 py-6">
+            <div class="text-center text-gray-400 text-base">
+                <p>© 2026 英雄联盟十天帝路径图 - 理论游戏策略展示</p>
+                <p class="mt-1">本页面仅用于展示游戏策略，非官方内容</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Step information
+        const steps = [
+            {
+                title: "步骤1：瑞兹正常成帝",
+                content: "瑞兹通过正常发育和装备成型，成为第一个天帝。装备需求：由心+物转法灵根+（科学狂人歌莉娅巨人坦克引擎巫师帽）4选2，或者坦克引擎层数足够高。"
+            },
+            {
+                title: "步骤2：塞拉斯偷铁男大",
+                content: "塞拉斯出心之钢偷取铁男大招，对瑞天帝使用后获得一层心之钢效果，从而成帝。"
+            },
+            {
+                title: "步骤3：铁男大塞拉斯",
+                content: "铁男对塞拉斯使用大招，同样获得一层心之钢效果，完成成帝。"
+            },
+            {
+                title: "步骤4：塞拉斯偷璐璐大",
+                content: "塞拉斯偷取璐璐大招，给四个队友一一放大，使队友各叠一层心之钢，实现一证永证。"
+            },
+            {
+                title: "步骤5：佛耶戈击杀风女捡魂",
+                content: "佛耶戈协助击杀风女帝并捡取灵魂，然后给璐璐E技能增加帝级攻击力。"
+            },
+            {
+                title: "步骤6：璐璐证帝并帮助队友",
+                content: "璐璐通过物转法将帝级攻击力转化为法强，再通过大招将法强转化为帝级生命值，配合心之钢实现一证永证。最后璐璐给其他队友一人一个大招，帮助他们证帝并实现一证永证。"
+            }
+        ];
+
+        // Show specific step
+        function showStep(stepNumber) {
+            // Update step buttons
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                btn.classList.remove('bg-primary', 'bg-gray-600');
+                btn.classList.add('bg-gray-600');
+            });
+            document.querySelector(`.step-btn[data-step="${stepNumber}"]`).classList.remove('bg-gray-600');
+            document.querySelector(`.step-btn[data-step="${stepNumber}"]`).classList.add('bg-primary');
+
+            // Update step info
+            const step = steps[stepNumber - 1];
+            document.getElementById('step-info').innerHTML = `
+                <h3 class="text-lg font-bold text-accent mb-2">${step.title}</h3>
+                <p>${step.content}</p>
+            `;
+
+            // Update nodes
+            document.querySelectorAll('.node').forEach(node => {
+                node.querySelector('div').classList.remove('border-primary', 'border-gray-600', 'node-active');
+                node.querySelector('div').classList.add('border-gray-600');
+                node.querySelector('p').classList.remove('text-accent', 'text-gray-400');
+                node.querySelector('p').classList.add('text-gray-400');
+                node.querySelector('p').textContent = '待激活';
+            });
+
+            // Update lines
+            document.querySelectorAll('svg line, svg text').forEach(element => {
+                element.classList.add('hidden');
+            });
+
+            // Activate current step elements
+            switch(stepNumber) {
+                case 1:
+                    activateNode(1, '瑞天帝');
+                    break;
+                case 2:
+                    activateNode(1, '瑞天帝');
+                    activateNode(2, '已成帝');
+                    showLines(2);
+                    break;
+                case 3:
+                    activateNode(1, '瑞天帝');
+                    activateNode(2, '已成帝');
+                    activateNode(3, '已成帝');
+                    showLines(2, 3);
+                    break;
+                case 4:
+                    activateNode(1, '瑞天帝');
+                    activateNode(2, '已成帝');
+                    activateNode(3, '已成帝');
+                    activateNode(4, '待激活');
+                    showLines(2, 3, 4);
+                    break;
+                case 5:
+                    activateNode(1, '瑞天帝');
+                    activateNode(2, '已成帝');
+                    activateNode(3, '已成帝');
+                    activateNode(4, '待激活');
+                    activateNode(5, '已捡魂');
+                    activateNode(6, '已被击杀');
+                    showLines(2, 3, 4, 5);
+                    break;
+                case 6:
+                    activateAllNodes();
+                    showLines(2, 3, 4, 5, 6);
+                    break;
+            }
+        }
+
+        // Activate specific node
+        function activateNode(nodeNumber, status) {
+            const node = document.querySelector(`.node-${nodeNumber}`);
+            const nodeDiv = node.querySelector('div');
+            const statusText = node.querySelector('p');
+            
+            nodeDiv.classList.remove('border-gray-600');
+            nodeDiv.classList.add('border-primary', 'node-active');
+            statusText.classList.remove('text-gray-400');
+            statusText.classList.add('text-accent');
+            statusText.textContent = status;
+        }
+
+        // Activate all nodes
+        function activateAllNodes() {
+            const nodes = [
+                { num: 1, status: '瑞天帝' },
+                { num: 2, status: '已成帝' },
+                { num: 3, status: '已成帝' },
+                { num: 4, status: '已证帝' },
+                { num: 5, status: '已成帝' },
+                { num: 6, status: '已牺牲' }
+            ];
+            
+            nodes.forEach(node => {
+                activateNode(node.num, node.status);
+            });
+        }
+
+        // Show specific lines
+        function showLines(...lineNumbers) {
+            lineNumbers.forEach(num => {
+                document.querySelectorAll(`svg [data-step="${num}"]`).forEach(element => {
+                    element.classList.remove('hidden');
+                });
+            });
+        }
+
+        // Auto advance steps
+        let currentStep = 1;
+        function autoAdvance() {
+            if (currentStep < 6) {
+                currentStep++;
+                showStep(currentStep);
+                
+                // Reset after last step
+                if (currentStep === 6) {
+                    setTimeout(() => {
+                        currentStep = 1;
+                        showStep(1);
+                    }, 5000);
+                }
+            }
+        }
+
+        // Start auto advance
+        setInterval(autoAdvance, 4000);
+
+        // Initial step
+        showStep(1);
+    </script>
+</body>
+</html>
